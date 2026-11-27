@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "SFwWYRmGgZw=",
+  "success": true,
+  "projectFilePath": "E:\\Work\\ISG\\SupplierEmail\\SupplierEmailTransformer\\SupplierEmailTransformer.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ISGUSER25\\.nuget\\packages\\htmlagilitypack\\1.13.1\\htmlagilitypack.1.13.1.nupkg.sha512"
+  ],
+  "logs": []
+}
