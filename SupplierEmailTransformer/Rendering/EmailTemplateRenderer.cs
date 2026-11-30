@@ -49,10 +49,10 @@ public sealed class EmailTemplateRenderer
         ClientNotes(d);
         Total(d);
         Additional(d);
-        Cta(labels);
         Signature(d);
-        Footer(d);
 
+        // Bottom spacing so the last section does not touch the edge of the card.
+        _sb.Append("    <tr>\n      <td style=\"height:36px; font-size:0; line-height:0;\">&nbsp;</td>\n    </tr>\n\n");
         _sb.Append("  </table>\n  <!-- ============ /MAIN CONTAINER ============ -->\n\n</td>\n</tr>\n</table>\n</body>\n</html>");
         return _sb.ToString();
     }
@@ -241,8 +241,44 @@ public sealed class EmailTemplateRenderer
         _sb.Append("        </table>\n      </td>\n    </tr>\n\n");
     }
 
+    /// <summary>Cost grid in the total-band style: caption, then the Currency | Cost columns exactly as in the legacy table.</summary>
+    private void CostTable(ExtraTable t)
+    {
+        const string head = S.Mono + " font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:#6d6553; padding:12px 0 4px 0;";
+        const string cell = S.Sans + " font-size:15px; line-height:22px; color:#1a1813; padding:4px 0;";
+        int width = Math.Max(t.Headers.Count, t.Rows.Count == 0 ? 0 : t.Rows.Max(r => r.Count));
+        string Align(int c) => c < t.Headers.Count && t.Headers[c].Trim().Equals("Cost", StringComparison.OrdinalIgnoreCase) ? " align=\"right\"" : "";
+
+        _sb.Append("    <!-- TOTAL -->\n    <tr>\n      <td class=\"px\" style=\"padding:28px 32px 0 32px;\">\n");
+        _sb.Append("        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"").Append(S.TotalBand).Append("\">\n          <tr>\n");
+        _sb.Append("            <td style=\"padding:18px 22px;\">\n");
+        _sb.Append("              <div style=\"").Append(S.TotalLabel.Replace("padding:18px 22px; ", "")).Append("\">").Append(E(t.Caption)).Append("</div>\n");
+        _sb.Append("              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n");
+        if (t.Headers.Count > 0)
+        {
+            _sb.Append("                <tr>\n");
+            for (int c = 0; c < width; c++)
+                _sb.Append("                  <td").Append(Align(c)).Append(" style=\"").Append(head).Append("\">").Append(E(c < t.Headers.Count ? t.Headers[c] : "")).Append("</td>\n");
+            _sb.Append("                </tr>\n");
+        }
+        foreach (var row in t.Rows)
+        {
+            _sb.Append("                <tr>\n");
+            for (int c = 0; c < width; c++)
+            {
+                var v = c < row.Count ? row[c] : "";
+                var style = Align(c).Length > 0 ? cell + " font-weight:700;" : cell;
+                _sb.Append("                  <td").Append(Align(c)).Append(" style=\"").Append(style).Append("\">")
+                   .Append(v.Length > 0 ? E(v) : "<span style=\"" + S.EmptyValue + "\">—</span>").Append("</td>\n");
+            }
+            _sb.Append("                </tr>\n");
+        }
+        _sb.Append("              </table>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n\n");
+    }
+
     private void Total(BookingData d)
     {
+        foreach (var cost in d.CostTables) CostTable(cost);
         if (d.Total == null) return;
         var t = d.Total;
         _sb.Append("    <!-- TOTAL -->\n    <tr>\n      <td class=\"px\" style=\"padding:28px 32px 0 32px;\">\n");

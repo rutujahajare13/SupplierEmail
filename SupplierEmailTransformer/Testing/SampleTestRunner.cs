@@ -18,7 +18,7 @@ public static class SampleTestRunner
     {
         ["01-booking-mauritius-quote.html"] = new(RequestType.Quote, 2, 2, 2, "245.00", "EUR",
             new[] { ">Tue<", ">Wed<", "17 Nov", "Ved ankomst til Mauritius blir dere møtt av deres private sjåfør", "Not provided:",
-                    "Send your quote", "href=\"https://cazloyd.com/curious-travel-magazine/\"", "Explore CURIOUS magazine",
+                    "href=\"https://cazloyd.com/curious-travel-magazine/\"", "Explore CURIOUS magazine",
                     "Henrik Fougner", "Ann Karin Refsland Fougner", "vehicle ×1" },
             Reference: "498213"),
 
@@ -29,7 +29,7 @@ public static class SampleTestRunner
             Reference: "500301"),
 
         ["03-group-booking-12pax-11services.html"] = new(RequestType.Booking, 11, 12, 4, "48,960.00", "GBP",
-            new[] { "SERVICE ROW 11 : START", "SERVICE ROW 11 : END", "Confirm the booking", "Kierkegaard-Østergaard", "Nut allergy (severe) — carries EpiPen",
+            new[] { "SERVICE ROW 11 : START", "SERVICE ROW 11 : END", "Kierkegaard-Østergaard", "Nut allergy (severe) — carries EpiPen",
                     "Reasons: Fire Safety - methods of escape", "Children’s Facilities Safety - Babysitting", "International flights, visa fees, tips and personal expenses.",
                     "There is also an excellent spa, pool and a number of wonderful restaurants to choose from.", "Vennligst bekreft at kjøkkenet er informert.",
                     "href=\"https://booking.example.com/b/506900\"", "href=\"https://cazloyd.com/family-travel-magazine/\"", "Allergies &amp; medical conditions", ">Sun<" },

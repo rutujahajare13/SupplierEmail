@@ -108,6 +108,9 @@ public sealed class BookingData
     public List<ClientNote> ClientNotes { get; } = new();
     public TotalCost? Total { get; set; }
 
+    /// <summary>Cost grids ("For the above services total cost are:" + Currency | Cost table), shown in the cost section.</summary>
+    public List<ExtraTable> CostTables { get; } = new();
+
     /// <summary>Unmatched content (free text, label/value pairs, unknown tables) in original order.</summary>
     public List<AdditionalItem> Additional { get; } = new();
     public List<TextLine> Signature { get; } = new();
@@ -135,6 +138,7 @@ public sealed class BookingData
         foreach (var s in Services) foreach (var f in s.Fields) yield return f.Label;
         foreach (var p in Passengers) foreach (var f in p.Details) yield return f.Label;
         foreach (var n in ClientNotes) foreach (var f in n.Fields) yield return f.Label;
+        foreach (var t in CostTables) foreach (var h in t.Headers) yield return h;
         foreach (var a in Additional)
         {
             if (a.Field != null) yield return a.Field.Label;

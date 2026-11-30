@@ -18,7 +18,10 @@ public static class TextRules
     public static readonly Regex TotalLabel = new(@"^(grand\s+)?total\b", Opts);
     public static readonly Regex BookingRef = new(@"^(our\s+)?(booking|reservation|file|tour)?\s*(ref(erence)?\.?|no\.?|number|id|#)\s*[:.#]?\s*(?<ref>[A-Z0-9][A-Z0-9\-/]{2,})\s*$", Opts);
     public static readonly Regex BookingRefLabel = new(@"^(our\s+)?(booking|reservation|file|tour)\s*(ref(erence)?\.?|no\.?|number|id|#)?\s*:?$|^ref(erence)?\.?\s*:?$", Opts);
-    public static readonly Regex Amount = new(@"(?<cur1>[A-Z]{3}|[€$£¥₹])?\s*(?<num>-?\d[\d.,' ]*\d|\d)\s*(?<cur2>[A-Z]{3}|[€$£¥₹])?", RegexOptions.CultureInvariant | RegexOptions.Compiled);
+    // Cost grid of the legacy view: "For the above services total cost are:" followed by a Currency | Cost table.
+    public static readonly Regex CostCaption = new(@"^for\s+the\s+above\s+services\s+total\s+costs?\s+(are|is)\s*:?$", Opts);
+    public static readonly Regex CostHeader = new(@"^(currency|cost)$", Opts);
+    public static readonly Regex Amount =new(@"(?<cur1>[A-Z]{3}|[€$£¥₹])?\s*(?<num>-?\d[\d.,' ]*\d|\d)\s*(?<cur2>[A-Z]{3}|[€$£¥₹])?", RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     // Elements of an already-formatted (506728-style) email, recognised so they are not duplicated.
     public static readonly Regex RequestEyebrow = new(@"^(booking|quote|quotation|supplier)\s+request(\s*[·\-—–:|]\s*(?<ref>[A-Z0-9][A-Z0-9\-/]{2,}))?$", Opts);
@@ -36,7 +39,7 @@ public static class TextRules
 
     // Section headings (free-text lines that introduce a section).
     public static readonly Regex PassengerHeading = new(@"^(passengers?|passenger\s+(details|list|information)|travell?ers?|travell?er\s+details|guests?|guest\s+details|pax(\s+details)?|client\s+details|names?)\s*:?$", Opts);
-    public static readonly Regex ServiceHeading = new(@"^(itinerary|services?|service\s+details|details\s+of\s+(the\s+)?services|itinerary\s*[-—–:]?\s*details\s+of\s+services|requested\s+services|booking\s+details|arrangements)\s*:?$", Opts);
+    public static readonly Regex ServiceHeading = new(@"^(itinerary|services?|service\s+details|details\s+of\s+(the\s+)?services|itinerary\s*[-—–:]?\s*details\s+of\s+services|details\s+of\s+(the\s+)?itinerary|requested\s+services|booking\s+details|arrangements)\s*:?$", Opts);
     public static readonly Regex NotesHeading = new(@"^((client|customer|passenger|guest|special)\s+(notes?|requests?|remarks?|comments?)|notes?|remarks?|comments?)\s*:?$", Opts);
     public static readonly Regex AdditionalHeading = new(@"^(additional\s+information|further\s+information|includes|excludes|inclusions|exclusions|terms|important\s+information|other\s+information)\s*:?$", Opts);
 

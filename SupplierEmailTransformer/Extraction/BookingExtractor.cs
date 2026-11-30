@@ -20,6 +20,34 @@ public sealed class BookingExtractor
     private bool _afterCta;
     private bool _titleFromBody;
     private List<string>? _openNotice;
+    private string? _pendingCostCaption;
+
+    /// <summary>A cost caption that was not followed by a cost table is kept as ordinary text.</summary>
+    private void FlushCostCaption()
+    {
+        if (_pendingCostCaption == null) return;
+        _data.Additional.Add(new AdditionalItem(Text: _pendingCostCaption));
+        _pendingCostCaption = null;
+    }
+
+    /// <summary>"For the above services total cost are:" + a Currency | Cost table form the cost section.</summary>
+    private bool TryCostTable(RawTable table)
+    {
+        if (_pendingCostCaption == null) return false;
+        var (headers, dataStart, _) = DetectHeader(table);
+        if (headers.Count == 0 || !headers.All(h => TextRules.CostHeader.IsMatch(h)))
+        {
+            FlushCostCaption();
+            return false;
+        }
+        var cost = new ExtraTable { Caption = _pendingCostCaption };
+        cost.Headers.AddRange(headers);
+        foreach (var row in table.Rows.Skip(dataStart).Where(r => r.Any(c => c.Text.Length > 0)))
+            cost.Rows.Add(row.Select(c => c.Text.Replace("\n", " · ")).ToList());
+        _data.CostTables.Add(cost);
+        _pendingCostCaption = null;
+        return true;
+    }
 
     // State for services written as blocks of lines instead of table rows.
     private string _pendingWeekday = "";
@@ -130,6 +158,17 @@ public sealed class BookingExtractor
             if (fr.Success && _data.BookingReference.Length == 0) _data.BookingReference = fr.Groups["ref"].Value;
             return;
         }
+
+        // Cost caption: belongs to the cost table that follows, not to the last service.
+        if (!_inSignature && TextRules.CostCaption.IsMatch(text))
+        {
+            FlushCostCaption();
+            _pendingCostCaption = text;
+            _openNotice = null;
+            _section = Section.None;
+            return;
+        }
+        FlushCostCaption();
 
         if (_inSignature)
         {
@@ -284,6 +323,7 @@ public sealed class BookingExtractor
 
     private void ProcessTable(RawTable table)
     {
+        if (TryCostTable(table)) return;
         if (TryStreamTitleTable(table)) return;
 
         // Header row of an already-formatted email: "Booking Request · 506728 | Please book".
@@ -675,6 +715,8 @@ public sealed class BookingExtractor
 
     private void Finish()
     {
+        FlushCostCaption();
+
         // A section heading whose section ended up empty is still legacy text: keep it.
         bool Empty(string key) => key switch
         {
